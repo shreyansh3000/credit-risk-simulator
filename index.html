@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Credit Risk &amp; Approval Policy Simulator — Shreyansh Bansal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f6; --surface:#ffffff; --surface-2:#f6f9fb; --ink:#102a3c; --ink-2:#3d5a6e; --muted:#6b8598;
+  --line:#d8e3ea; --teal:#0b7a75; --teal-dark:#075e5a; --teal-soft:#e0f2f0;
+  --coral:#d9502e; --coral-soft:#fdeee9; --amber:#b26e0a; --amber-soft:#fdf3e0;
+  --green:#1e7d46; --green-soft:#e6f4ec; --navy:#123a56;
+  --radius:18px; --shadow:0 1px 2px rgba(16,42,60,.05),0 10px 30px -18px rgba(16,42,60,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;font-size:16px;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Sora",sans-serif;line-height:1.12;margin:0;letter-spacing:-.02em}
+p{margin:0}
+button{font:inherit;cursor:pointer;min-height:40px}
+:focus-visible{outline:3px solid #f2b33d;outline-offset:2px;border-radius:6px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+
+/* ---------- hero ---------- */
+.hero{padding:32px 0 4px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:36px;align-items:end}
+.byline{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px 6px 8px;font-size:13.5px;font-weight:600;color:var(--ink-2);box-shadow:var(--shadow)}
+.byline .dot{width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;
+  font-family:"Sora";font-size:12px;font-weight:800}
+.hero h1{font-size:clamp(32px,4.6vw,50px);font-weight:800;margin:16px 0 12px;max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero .lede{font-size:clamp(16.5px,2vw,19px);color:var(--ink-2);max-width:56ch}
+.hero .lede strong{color:var(--ink)}
+.stat-card{background:var(--navy);color:#eaf2f8;border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+.stat-card h2{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9fc3d8;margin-bottom:14px}
+.stat-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid rgba(255,255,255,.14)}
+.stat-row:first-of-type{border-top:0;padding-top:0}
+.stat-row .k{font-size:14px;color:#c6dae7}
+.stat-row .v{font-family:"IBM Plex Mono";font-weight:600;font-size:17px;white-space:nowrap}
+.stat-row .v small{font-size:12px;color:#9fc3d8;font-weight:500}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.jump a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px;box-shadow:var(--shadow)}
+.jump a span{width:22px;height:22px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);display:grid;place-items:center;font-size:12.5px;font-weight:800}
+.jump a:hover{border-color:var(--teal)}
+
+/* ---------- sections ---------- */
+section{margin-top:42px;scroll-margin-top:16px}
+.sec-head{max-width:72ch;margin-bottom:22px}
+.sec-head h2{font-size:clamp(26px,3.6vw,36px);font-weight:800}
+.sec-head p{color:var(--ink-2);margin-top:10px;font-size:16.5px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+
+/* ---------- simulator ---------- */
+.sim-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+.sim-left{position:sticky;top:16px}
+.control-label{font-size:14px;font-weight:800;letter-spacing:.02em}
+.control-hint{font-size:13.5px;color:var(--muted);margin-top:2px}
+.approval-readout{display:flex;align-items:baseline;gap:10px;margin:18px 0 2px}
+.approval-readout .big{font-family:"Sora";font-size:64px;font-weight:800;line-height:1;color:var(--teal-dark);letter-spacing:-.03em}
+.approval-readout .unit{font-size:15px;font-weight:700;color:var(--ink-2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:6px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:999px;
+  background:linear-gradient(to right,var(--teal) var(--fill,60%),#dbe6ec var(--fill,60%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;
+  background:#fff;border:3px solid var(--teal-dark);box-shadow:0 2px 8px rgba(7,94,90,.35)}
+input[type=range]::-moz-range-track{height:10px;border-radius:999px;background:#dbe6ec}
+input[type=range]::-moz-range-progress{height:10px;border-radius:999px;background:var(--teal)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--teal-dark)}
+.slider-scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:-4px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.preset{border:1.5px solid var(--line);background:var(--surface-2);border-radius:12px;padding:9px 4px;text-align:center;color:var(--ink)}
+.preset b{display:block;font-size:13.5px;line-height:1.2}
+.preset span{font-family:"IBM Plex Mono";font-size:12.5px;color:var(--muted)}
+.preset:hover{border-color:var(--teal)}
+.preset[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.preset[aria-pressed=true] span{color:#bfe6e2}
+.takeaway{margin-top:20px;background:var(--teal-soft);border-radius:14px;padding:16px 18px;font-size:15.5px;color:#0a3f3c}
+.takeaway strong{color:var(--teal-dark)}
+.breakeven{margin-top:14px;background:var(--surface);border:1.5px dashed #b9d4d1;border-radius:14px;padding:16px 18px;font-size:14.5px;color:var(--ink-2)}
+.breakeven h3{font-size:15px;margin-bottom:6px;color:var(--ink)}
+.breakeven .formula{font-family:"IBM Plex Mono";font-weight:600;color:var(--teal-dark);background:#fff;border:1px solid var(--line);
+  border-radius:8px;padding:3px 8px;display:inline-block;margin:4px 0}
+.caveat{margin-top:14px;font-size:13.5px;color:var(--muted);border-left:3px solid #f2b33d;padding-left:12px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px}
+.kpi .k{font-size:13.5px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:7px}
+.kpi .k i{width:9px;height:9px;border-radius:50%;flex:none}
+.kpi .v{font-family:"Sora";font-size:clamp(28px,3.4vw,38px);font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:15px;font-weight:700;color:var(--muted)}
+.kpi .d{font-size:13.5px;color:var(--muted)}
+.kpi.hero-kpi{grid-column:1/-1;background:var(--navy);border-color:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
+.kpi.hero-kpi .k{color:#9fc3d8}
+.kpi.hero-kpi .v{color:#fff;margin:0}
+.kpi.hero-kpi .d{color:#c6dae7;max-width:38ch}
+.delta{font-weight:800}
+.delta.good{color:var(--green)} .delta.bad{color:var(--coral)}
+
+.compare{margin-top:14px}
+.compare h3,.chart-box h3{font-size:16px;margin-bottom:4px}
+.compare .sub,.chart-box .sub{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.bar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:12px;margin-top:10px;font-size:14px}
+.bar-row .lbl{font-weight:600;color:var(--ink-2)}
+.bar-row .val{font-family:"IBM Plex Mono";font-weight:600;text-align:right}
+.track{height:18px;background:#e7eef3;border-radius:999px;overflow:hidden}
+.track .fill{height:100%;border-radius:999px;transition:width .35s ease}
+.fill.sel{background:var(--teal)} .fill.base{background:#a9bfcd}
+.chart-box{margin-top:14px}
+.chart-box svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13.5px;color:var(--ink-2);font-weight:600;margin-top:8px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}
+details.exact{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:6px 22px}
+details.exact summary{cursor:pointer;font-weight:800;font-size:15px;padding:14px 0;min-height:44px;display:flex;align-items:center}
+details.exact .note{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;text-align:right;border-top:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:700;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td{font-family:"IBM Plex Mono";font-weight:500}
+tr.hl td{background:var(--teal-soft);font-weight:600}
+
+/* ---------- parameter weights ---------- */
+.how-note{display:flex;gap:12px;background:var(--amber-soft);border:1px solid #f0dcb4;border-radius:14px;padding:15px 18px;
+  font-size:14.5px;color:#5c430f;margin-bottom:20px}
+.how-note b{color:#7a5205}
+.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 15px;font-weight:700;font-size:14px;color:var(--ink-2);display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip:hover{border-color:var(--teal)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.segmented{display:flex;background:#e2ebf1;border-radius:999px;padding:4px}
+.segmented button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;color:var(--ink-2);min-height:38px}
+.segmented button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(16,42,60,.18)}
+
+.weights-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,5fr);gap:22px;align-items:start}
+.group-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;align-items:baseline;margin:22px 2px 10px}
+.group-head:first-child{margin-top:2px}
+.group-head h3{font-size:17px;display:flex;align-items:center;gap:9px}
+.group-head h3 i{width:12px;height:12px;border-radius:4px}
+.group-head .gshare{font-size:13px;color:var(--muted);font-weight:600}
+.group-head .gdesc{width:100%;font-size:13.5px;color:var(--muted)}
+.param{display:block;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;
+  padding:15px 18px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .15s,background .15s}
+.param:hover{border-color:#9fc0cf}
+.param.selected{border-color:var(--teal);background:#f2faf9;box-shadow:0 0 0 2px var(--teal) inset,var(--shadow)}
+.param-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.param-name{font-family:"Sora";font-weight:700;font-size:16.5px;line-height:1.25}
+.param-field{font-family:"IBM Plex Mono";font-size:11.5px;color:var(--muted);margin-top:2px;letter-spacing:.01em}
+.param-weight{text-align:right;flex:none}
+.param-weight .w{font-family:"IBM Plex Mono";font-weight:600;font-size:17px}
+.param-weight .s{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.param-bar{height:12px;background:#e7eef3;border-radius:999px;margin:11px 0 10px;overflow:hidden}
+.param-bar .fill{height:100%;border-radius:999px;transition:width .5s ease}
+.param.selected .param-bar{height:16px}
+.param-meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.tag{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;display:inline-flex;align-items:center;gap:5px}
+.tag.aspect{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.tag.aspect i{width:8px;height:8px;border-radius:50%}
+.tag.down{background:var(--green-soft);color:var(--green)}
+.tag.up{background:var(--coral-soft);color:var(--coral)}
+.tag.ctx{background:var(--amber-soft);color:var(--amber)}
+.param-why{font-size:14px;color:var(--ink-2);margin-top:9px}
+
+.detail{position:sticky;top:16px;background:var(--navy);color:#eaf2f8;border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.detail .d-aspect{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9fc3d8}
+.detail .d-aspect i{width:10px;height:10px;border-radius:3px}
+.detail h3{font-size:25px;color:#fff;margin:10px 0 3px}
+.detail .d-field{font-family:"IBM Plex Mono";font-size:12.5px;color:#9fc3d8}
+.detail .d-nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:20px 0}
+.detail .d-num{background:rgba(255,255,255,.08);border-radius:12px;padding:12px}
+.detail .d-num .v{font-family:"IBM Plex Mono";font-weight:600;font-size:19px;color:#fff}
+.detail .d-num .k{font-size:11.5px;color:#9fc3d8;font-weight:700;line-height:1.35;margin-top:2px}
+.detail .d-bar{height:14px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;margin-bottom:6px}
+.detail .d-bar .fill{height:100%;border-radius:999px;transition:width .5s ease}
+.detail .d-scale{display:flex;justify-content:space-between;font-size:11.5px;color:#9fc3d8;font-weight:600}
+.detail h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#9fc3d8;margin:20px 0 5px;font-family:"Public Sans"}
+.detail p{font-size:15px;color:#dcebf4}
+.detail .d-dir{display:inline-flex;gap:7px;align-items:center;font-weight:800;font-size:14px;border-radius:999px;padding:5px 13px;margin-top:16px}
+.d-dir.down{background:rgba(46,160,90,.25);color:#8fe0ae}
+.d-dir.up{background:rgba(217,80,46,.28);color:#ffb59e}
+.d-dir.ctx{background:rgba(242,179,61,.25);color:#ffd98a}
+.overlap-note{margin-top:16px;font-size:13.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+
+/* ---------- explorer ---------- */
+.explorer{margin-top:26px}
+.explorer-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,5fr);gap:30px}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.ppreset{border:1.5px solid var(--line);background:var(--surface-2);border-radius:999px;padding:8px 17px;font-weight:800;font-size:14px;color:var(--ink)}
+.ppreset:hover{border-color:var(--teal)}
+.ppreset[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.ctl{padding:13px 0;border-top:1px solid var(--line)}
+.ctl:first-of-type{border-top:0}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.ctl-head label{font-weight:700;font-size:15px}
+.ctl-head label small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.ctl-val{font-family:"IBM Plex Mono";font-weight:600;font-size:15.5px;white-space:nowrap;color:var(--teal-dark)}
+.ctl input[type=range]{height:36px}
+.ctl .ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:-6px}
+.pressure{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:20px}
+.pressure .p-label{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pressure .p-level{font-family:"Sora";font-size:30px;font-weight:800;margin:4px 0 12px}
+.gauge{height:16px;border-radius:999px;background:linear-gradient(to right,#2ea05a,#f2b33d 55%,#d9502e);position:relative}
+.gauge .needle{position:absolute;top:-5px;width:6px;height:26px;border-radius:3px;background:var(--ink);transform:translateX(-50%);transition:left .3s ease;box-shadow:0 0 0 2px #fff}
+.gauge-ends{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:7px}
+.pressure p{font-size:14px;color:var(--ink-2);margin-top:14px}
+.drivers{margin-top:20px}
+.drivers h3{font-size:16px;margin-bottom:4px}
+.drivers .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.driver{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.4fr) 86px;gap:12px;align-items:center;padding:7px 0;font-size:13.5px}
+.driver .dn{font-weight:600;color:var(--ink-2);line-height:1.3}
+.driver .dn small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.dtrack{position:relative;height:14px;background:#e7eef3;border-radius:999px}
+.dtrack::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#b8cbd7;border-radius:1px}
+.dfill{position:absolute;top:0;height:100%;border-radius:999px;transition:all .3s ease}
+.dfill.up{background:var(--coral)} .dfill.down{background:#2ea05a}
+.driver .dv{font-family:"IBM Plex Mono";font-size:12.5px;font-weight:600;text-align:right}
+.dv.up{color:var(--coral)} .dv.down{color:var(--green)} .dv.flat{color:var(--muted)}
+.fairness{margin-top:20px;background:var(--green-soft);border:1px solid #c6e4d2;border-radius:14px;padding:15px 18px;font-size:14.5px;color:#14532d}
+
+/* ---------- model journey ---------- */
+.journey{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:6px}
+.step{position:relative;padding:0 10px 0 0}
+.step .s-dot{width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid #b8cbd7;position:relative;z-index:1}
+.step::before{content:"";position:absolute;top:7px;left:15px;right:0;height:3px;background:#d3e0e9}
+.step:last-child::before{display:none}
+.step.final .s-dot{border-color:var(--teal);background:var(--teal)}
+.step .s-auc{font-family:"IBM Plex Mono";font-weight:600;font-size:17px;margin-top:12px}
+.step.final .s-auc{color:var(--teal-dark);font-size:20px}
+.step .s-name{font-size:13px;font-weight:700;color:var(--ink-2);line-height:1.35;margin-top:2px}
+.step .s-gain{font-size:12px;font-weight:800;color:var(--green);margin-top:3px}
+.journey-note{font-size:14px;color:var(--muted);margin-top:18px;max-width:75ch}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.mini h3{font-size:16px;margin-bottom:8px}
+.mini .big-num{font-family:"Sora";font-size:34px;font-weight:800;letter-spacing:-.02em}
+.mini .big-num small{font-size:14px;color:var(--muted);font-weight:700}
+.mini p{font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.cal-bars{margin-top:14px}
+.cal-bars .bar-row{grid-template-columns:86px minmax(0,1fr) 58px;margin-top:8px;font-size:13px}
+.repro{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px;overflow:hidden;padding:0}
+.repro-item{padding:22px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.repro-item:nth-child(-n+3){border-top:0}
+.repro-item:nth-child(3n+1){border-left:0}
+.repro-item .r-num{font-family:"IBM Plex Mono";font-size:12.5px;font-weight:600;color:var(--teal)}
+.repro-item h3{font-size:15.5px;margin:6px 0 5px}
+.repro-item p{font-size:14px;color:var(--ink-2)}
+.interview{margin-top:14px;background:var(--navy);border-radius:var(--radius);color:#eaf2f8;padding:28px;box-shadow:var(--shadow)}
+.interview h3{color:#fff;font-size:21px;margin-bottom:18px}
+.interview ol{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;list-style:none;margin:0;padding:0;counter-reset:iv}
+.interview li{counter-increment:iv;font-size:15px;color:#dcebf4}
+.interview li::before{content:counter(iv);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:#f2b33d;color:#3d2c05;font-family:"Sora";font-weight:800;margin-bottom:11px}
+.interview li b{color:#fff;display:block;margin-bottom:3px}
+footer{margin-top:52px;border-top:1px solid var(--line);padding-top:22px;font-size:13.5px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+
+@media (max-width:960px){
+  .hero-grid,.sim-grid,.weights-grid,.explorer-grid{grid-template-columns:minmax(0,1fr)}
+  .sim-left,.detail{position:static}
+  .detail{order:-1}
+  .journey{grid-template-columns:repeat(4,1fr);row-gap:26px}
+  .step:nth-child(4)::before{display:none}
+  .three,.repro{grid-template-columns:repeat(2,1fr)}
+  .repro-item:nth-child(-n+3){border-top:1px solid var(--line)}
+  .repro-item:nth-child(-n+2){border-top:0}
+  .repro-item:nth-child(3n+1){border-left:1px solid var(--line)}
+  .repro-item:nth-child(odd){border-left:0}
+  .interview ol{grid-template-columns:1fr;gap:18px}
+}
+@media (max-width:600px){
+  .wrap{padding:0 14px 56px}
+  .hero{padding-top:18px}
+  .hero h1{font-size:31px;margin:12px 0 9px;max-width:none}
+  .hero .lede{font-size:15.5px;line-height:1.5}
+  .hero .lede .extra{display:none}
+  .jump{display:none}
+  .hero-grid{gap:16px}
+  .stat-card{padding:13px 16px;display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .stat-card h2{grid-column:1/-1;margin-bottom:6px}
+  .stat-row{flex-direction:column;align-items:flex-start;gap:0;padding:6px 0}
+  .stat-row:first-of-type{padding-top:6px;border-top:1px solid rgba(255,255,255,.14)}
+  .stat-row .k{font-size:12px}
+  .stat-row .v{font-size:15.5px}
+  section{margin-top:30px}
+  .sec-head{margin-bottom:14px}
+  .sec-head h2{font-size:24px}
+  .sec-head p{font-size:15px;margin-top:7px}
+  .panel{padding:20px 16px}
+  .presets{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+  .preset{padding:7px 2px}
+  .preset b{font-size:11.5px}
+  .preset span{font-size:11px}
+  .takeaway{margin-top:13px;padding:12px 14px;font-size:14.5px}
+  /* first screen = headline, slider, presets, key outcomes; stats follow */
+  .wrap{display:flex;flex-direction:column}
+  header.hero,.hero-grid{display:contents}
+  .hero-intro{order:1;padding-top:18px}
+  #simulator{order:2}
+  .stat-card{order:3;margin-top:22px}
+  #weights{order:4}
+  #model{order:5}
+  footer{order:6}
+  #simulator .sec-head p{display:none}
+  .sim-grid{display:flex;flex-direction:column;gap:14px}
+  .sim-left,.sim-right{display:contents}
+  .control-panel{order:1}
+  .kpi-grid{order:2}
+  .policy-notes{order:3}
+  .compare{order:4;margin-top:0}
+  .chart-box{order:5;margin-top:0}
+  details.exact{order:6;margin-top:0}
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:16px}
+  .kpi .v{font-size:24px}
+  .bar-row{grid-template-columns:104px minmax(0,1fr) 56px;gap:9px;font-size:13px}
+  table{font-size:12px}
+  th,td{padding:8px 3px}
+  details.exact{padding:4px 14px}
+  .journey{grid-template-columns:repeat(2,1fr)}
+  .step:nth-child(4)::before{display:block}
+  .step:nth-child(even)::before{display:none}
+  .three,.repro{grid-template-columns:1fr}
+  .repro-item{border-left:0!important}
+  .repro-item:nth-child(2){border-top:1px solid var(--line)}
+  .driver{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 70px;gap:8px}
+  .detail .d-nums{grid-template-columns:repeat(3,1fr);gap:7px}
+  .detail .d-num .v{font-size:16px}
+  .approval-readout .big{font-size:44px}
+  .approval-readout{margin-top:10px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .segmented button{flex:1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-grid">
+      <div class="hero-intro">
+        <span class="byline"><span class="dot">SB</span> Built by Shreyansh Bansal · Credit risk project</span>
+        <h1>A probability isn’t a <em>lending decision.</em></h1>
+        <p class="lede">This model scores <strong>3,07,511 loan applications</strong> for default risk. But a lender still has to choose
+        <strong>where to draw the approval line</strong> — approve too few and good customers walk away; approve too many and bad loans eat the profit.
+        <span class="extra">Move the slider, see the trade-off, then inspect exactly which parameters the model leans on, and how heavily.</span></p>
+        <nav class="jump" aria-label="Sections">
+          <a href="#simulator"><span>1</span> Approval policy</a>
+          <a href="#weights"><span>2</span> Parameter weights</a>
+          <a href="#model"><span>3</span> Model &amp; reproducibility</a>
+        </nav>
+      </div>
+      <div class="stat-card" aria-label="Headline model results">
+        <h2>Headline results</h2>
+        <div class="stat-row"><span class="k">Applications scored</span><span class="v">3,07,511</span></div>
+        <div class="stat-row"><span class="k">Model</span><span class="v">LightGBM <small>· 5-fold out-of-fold</small></span></div>
+        <div class="stat-row"><span class="k">AUC vs logistic baseline</span><span class="v">0.7838 <small>vs 0.7505</small></span></div>
+        <div class="stat-row"><span class="k">Predicted vs actual default</span><span class="v">7.94% <small>vs 8.07%</small></span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="simulator">
+    <div class="sec-head">
+      <h2>1 · Choose the approval policy</h2>
+      <p>Applicants are approved safest-first, using out-of-fold scores the model never saw in training. Drag the slider and watch
+      what each extra slice of approvals buys — and what it costs. Profit assumes a 20% margin on good loans and 60% loss-given-default (LGD) on bad ones.</p>
+    </div>
+    <div class="sim-grid">
+      <div class="sim-left">
+      <div class="panel control-panel">
+        <div class="control-label" id="approval-label">Share of applicants approved</div>
+        <div class="control-hint">Safest applicants first, by predicted default probability (PD).</div>
+        <div class="approval-readout"><span class="big" id="approval-big">80%</span><span class="unit">approved</span></div>
+        <input type="range" id="approval" min="50" max="100" step="0.5" value="80" aria-labelledby="approval-label" aria-describedby="takeaway">
+        <div class="slider-scale"><span>50% · strict</span><span>100% · approve all</span></div>
+        <div class="presets" role="group" aria-label="Policy presets">
+          <button class="preset" data-approval="70" aria-pressed="false"><b>Conservative</b><span>70%</span></button>
+          <button class="preset" data-approval="80" aria-pressed="true"><b>Balanced</b><span>80%</span></button>
+          <button class="preset" data-approval="90" aria-pressed="false"><b>Growth</b><span>90%</span></button>
+          <button class="preset" data-approval="100" aria-pressed="false"><b>Approve all</b><span>100%</span></button>
+        </div>
+        <p class="takeaway" id="takeaway" aria-live="polite"></p>
+      </div>
+      <div class="policy-notes">
+        <div class="breakeven">
+          <h3>The break-even rule</h3>
+          <p>A loan earns the margin if it repays and loses the LGD if it defaults, so it breaks even when:</p>
+          <span class="formula">PD &lt; margin ÷ (margin + LGD) = 20 ÷ 80 = 25%</span>
+          <p>Approving everyone below 25% PD means approving <strong>94.3%</strong> of applicants at a <strong>6.41%</strong> bad rate —
+          near the profit peak in the chart. Try sliding to ~94% and compare.</p>
+        </div>
+        <p class="caveat"><strong>Honest caveat:</strong> the training rows are loans that were actually granted, so this prices the
+        approved book — it does not observe people who were rejected outright, and isn’t the full applicant funnel.</p>
+      </div>
+      </div>
+
+      <div class="sim-right">
+        <div class="kpi-grid">
+          <div class="kpi hero-kpi">
+            <div><div class="k">Portfolio profit <span style="text-transform:none">(20% margin · 60% LGD)</span></div>
+            <div class="v" id="k-profit">—</div></div>
+            <p class="d" id="k-profit-d"></p>
+          </div>
+          <div class="kpi">
+            <div class="k"><i style="background:var(--teal)"></i>Bad rate among approved</div>
+            <div class="v" id="k-bad">—</div>
+            <div class="d" id="k-bad-d"></div>
+          </div>
+          <div class="kpi">
+            <div class="k"><i style="background:#f2b33d"></i>Cutoff PD</div>
+            <div class="v" id="k-cutoff">—</div>
+            <div class="d">The riskiest applicant you still approve. Anyone above this PD is declined.</div>
+          </div>
+          <div class="kpi">
+            <div class="k"><i style="background:var(--green)"></i>Defaulters rejected</div>
+            <div class="v" id="k-avoided">—</div>
+            <div class="d">People who would have defaulted, kept out by the cutoff.</div>
+          </div>
+          <div class="kpi">
+            <div class="k"><i style="background:var(--coral)"></i>Good customers turned away</div>
+            <div class="v" id="k-goods">—</div>
+            <div class="d">People who would have repaid, declined anyway. The hidden cost of strictness.</div>
+          </div>
+        </div>
+
+        <div class="panel compare">
+          <h3>Bad rate vs approving everyone</h3>
+          <p class="sub">If you approved 100% of applicants, 8.07% of loans would go bad. Your cutoff does better:</p>
+          <div class="bar-row"><span class="lbl" id="cmp-sel-lbl">At 80% approval</span>
+            <div class="track"><div class="fill sel" id="cmp-sel" style="width:55%"></div></div>
+            <span class="val" id="cmp-sel-val">4.45%</span></div>
+          <div class="bar-row"><span class="lbl">Approve everyone</span>
+            <div class="track"><div class="fill base" style="width:100%"></div></div>
+            <span class="val">8.07%</span></div>
+        </div>
+
+        <div class="panel chart-box">
+          <h3>The profit / risk trade-off</h3>
+          <p class="sub">Profit peaks around 94–95% approval, then falls — the last, riskiest applicants destroy more value than they create.
+          Bad rate rises the whole way. Your selected policy is marked.</p>
+          <div id="chart" role="img" aria-label="Line chart of portfolio profit and bad rate across approval rates from 50 to 100 percent, with the selected policy highlighted."></div>
+          <div class="legend">
+            <span><i style="background:var(--teal)"></i>Portfolio profit (million)</span>
+            <span><i style="background:var(--coral)"></i>Bad rate among approved (%)</span>
+          </div>
+        </div>
+
+        <details class="exact">
+          <summary>Exact out-of-fold results table</summary>
+          <p class="note">Measured values at each approval rate. The slider interpolates smoothly between these points; the row nearest your selection is highlighted.</p>
+          <table>
+            <thead><tr>
+              <th>Approval</th><th>Cutoff PD</th><th>Bad rate</th><th>Defaulters rejected</th><th>Goods rejected</th><th>Profit (mn)</th>
+            </tr></thead>
+            <tbody id="exact-body"></tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="weights">
+    <div class="sec-head">
+      <h2>2 · What moves the decision?</h2>
+      <p>Every parameter the model uses, grouped by the <strong>aspect</strong> of the applicant it describes, with a bar showing its
+      <strong>weight</strong> — how much the model actually relied on it. Tap any parameter for the full explanation.</p>
+    </div>
+
+    <div class="how-note" role="note">
+      <span aria-hidden="true" style="font-size:19px;line-height:1.3">⚖️</span>
+      <p><b>How to read the weight:</b> it is the parameter’s <b>mean |SHAP|</b> value in the final model — on average, how far it moved an
+      applicant’s risk score. The percentage is its share among the 14 top drivers listed here. It is <b>not</b> a causal effect and
+      <b>not</b> a fixed coefficient: the same parameter can matter more for one applicant than another.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="aspect-chips" role="group" aria-label="Filter by aspect"></div>
+      <div class="segmented" role="group" aria-label="Ordering">
+        <button id="sort-weight" aria-pressed="true">Sort by weight</button>
+        <button id="sort-group" aria-pressed="false">Group by aspect</button>
+      </div>
+    </div>
+
+    <div class="weights-grid">
+      <div>
+        <div id="param-list"></div>
+        <p class="overlap-note"><strong>Watch the overlap:</strong> “External score mean”, “External score 3” and “External score 2” are
+        correlated bureau fields — the mean is built from scores like the other two. Their weights overlap and should not be added
+        together as if they were three independent signals. Together they say one thing: bureau strength dominates this model.</p>
+      </div>
+      <aside class="detail" id="detail" aria-live="polite" aria-label="Selected parameter detail"></aside>
+    </div>
+
+    <!-- explorer -->
+    <div class="panel explorer">
+      <h3 style="font-size:22px">Applicant driver explorer</h3>
+      <p style="color:var(--ink-2);margin-top:8px;max-width:78ch">Pick a typical applicant, then change their details. The bars show which
+      drivers push risk <strong style="color:var(--coral)">up</strong> or <strong style="color:var(--green)">down</strong>, sized by each
+      parameter’s weight above — so a strong bureau score moves the needle far more than a long job history.</p>
+      <p style="margin-top:10px"><span class="tag ctx">Explanation explorer — not a live PD score</span>
+      <span style="font-size:13.5px;color:var(--muted)"> The trained model isn’t embedded in this page, so this shows direction and relative
+      pressure only. It deliberately never invents a precise default probability for an applicant.</span></p>
+
+      <div class="preset-row" role="group" aria-label="Applicant presets" id="applicant-presets">
+        <button class="ppreset" data-preset="strong" aria-pressed="false">Strong applicant</button>
+        <button class="ppreset" data-preset="borderline" aria-pressed="true">Borderline</button>
+        <button class="ppreset" data-preset="thinfile" aria-pressed="false">Thin-file</button>
+        <button class="ppreset" data-preset="risky" aria-pressed="false">Higher risk</button>
+      </div>
+      <p id="preset-note" style="font-size:14.5px;color:var(--ink-2);margin-bottom:14px" aria-live="polite"></p>
+
+      <div class="explorer-grid">
+        <div id="explorer-controls"></div>
+        <div>
+          <div class="pressure">
+            <div class="p-label">Overall risk pressure</div>
+            <div class="p-level" id="pressure-level">—</div>
+            <div class="gauge"><div class="needle" id="pressure-needle" style="left:50%"></div></div>
+            <div class="gauge-ends"><span>Pushing risk down</span><span>Pushing risk up</span></div>
+            <p id="pressure-text"></p>
+          </div>
+          <div class="drivers">
+            <h3>What’s pushing, and how hard</h3>
+            <p class="sub">Bar length = driver strength × the parameter’s model weight. Strongest first.</p>
+            <div id="driver-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fairness"><strong>Fairness, by design:</strong> protected attributes are excluded from the rebuilt decision model and
+      audited separately instead. Removing gender from the features cost only <strong>0.0018 AUC</strong> — the model barely misses it,
+      so there is no accuracy excuse for using it. Gender is not a decision parameter anywhere on this page.</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="model">
+    <div class="sec-head">
+      <h2>3 · How the model earned its score</h2>
+      <p>AUC measures ranking quality: 0.5 is guessing, 1.0 is perfect separation of defaulters from repayers. Each step below added a
+      real signal — both a stronger algorithm and better feature data mattered, in that order of size.</p>
+    </div>
+
+    <div class="panel">
+      <div class="journey" id="journey"></div>
+      <p class="journey-note">The biggest single step was switching to <strong>LightGBM</strong> (+0.0104). Among the feature additions,
+      <strong>previous-application history</strong> helped most (+0.0069), then repayment behaviour (+0.0064) — what an applicant did
+      before predicts what they’ll do next. Tuning added the last +0.0046.</p>
+    </div>
+
+    <div class="three">
+      <div class="mini">
+        <h3>Thin-file applicants</h3>
+        <div class="big-num">0.836 <small>AUC</small></div>
+        <p>For applicants with little bureau history the model still ranks risk well (95% CI 0.808–0.864) — repayment and
+        previous-application features carry the signal when bureau data is thin.</p>
+      </div>
+      <div class="mini">
+        <h3>Calibration</h3>
+        <div class="big-num">7.94% <small>predicted</small></div>
+        <div class="cal-bars">
+          <div class="bar-row"><span class="lbl">Predicted</span><div class="track"><div class="fill sel" style="width:98.4%"></div></div><span class="val">7.94%</span></div>
+          <div class="bar-row"><span class="lbl">Actual</span><div class="track"><div class="fill base" style="width:100%"></div></div><span class="val">8.07%</span></div>
+        </div>
+        <p>The predicted default rate almost matches reality — essential, because the approval cutoff and break-even rule
+        are only as trustworthy as the probabilities behind them.</p>
+      </div>
+      <div class="mini">
+        <h3>Why not just logistic regression?</h3>
+        <div class="big-num">+0.0333 <small>AUC</small></div>
+        <p>LightGBM (0.7838) clearly out-ranks the logistic baseline (0.7505) by capturing non-linear effects — e.g. risk that
+        rises steeply only past a certain credit term. SHAP weights above keep that power explainable.</p>
+      </div>
+    </div>
+
+    <div class="panel repro" aria-label="Reproducibility">
+      <div class="repro-item"><span class="r-num">01</span><h3>Canonical schema + YAML mapping</h3>
+        <p>A lender maps its own columns to a fixed schema via YAML config — no code changes to run this on a new portfolio.</p></div>
+      <div class="repro-item"><span class="r-num">02</span><h3>Point-in-time history</h3>
+        <p>Features use only information available at application time, preventing leakage from future repayments.</p></div>
+      <div class="repro-item"><span class="r-num">03</span><h3>Out-of-time validation</h3>
+        <p>Beyond 5-fold out-of-fold scores, the model is checked on later data — the honest test for a lending model.</p></div>
+      <div class="repro-item"><span class="r-num">04</span><h3>Protected attributes audited</h3>
+        <p>Excluded from decisions, monitored separately for disparate impact. Removing gender cost 0.0018 AUC.</p></div>
+      <div class="repro-item"><span class="r-num">05</span><h3>Configurable policy economics</h3>
+        <p>Margin and LGD are inputs, not constants — change the economics and the break-even cutoff moves with them.</p></div>
+      <div class="repro-item"><span class="r-num">06</span><h3>SHAP adverse-action reasons</h3>
+        <p>Every decline can be explained with its top risk drivers — the same weights shown in section 2.</p></div>
+    </div>
+
+    <div class="interview">
+      <h3>How to use this in an interview</h3>
+      <ol>
+        <li><b>Move the approval slider</b>Start at Balanced (80%), then push to Growth (90%) and Approve all (100%). Narrate what each step buys and costs.</li>
+        <li><b>Inspect the parameter weights</b>Show that bureau strength dominates, loan structure comes next, and explain why correlated external scores must not be double-counted.</li>
+        <li><b>Land the trade-off — and the caveat</b>Profit peaks near the 25% break-even PD, but the data only prices granted loans. Naming that limit is what makes the analysis credible.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <span>Credit Risk &amp; Approval Policy Simulator · Shreyansh Bansal</span>
+    <span>3,07,511 applications · LightGBM · 5-fold out-of-fold AUC 0.7838</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+var inr = function(n){ return Math.round(n).toLocaleString("en-IN"); };
+var pct2 = function(n){ return n.toFixed(2) + "%"; };
+
+/* ================= Section 1: policy simulator ================= */
+var POLICY = [
+  [50,4.67,2.40,21136,132620,17543.68],[60,6.16,2.90,19466,103539,20445.45],
+  [70,8.33,3.58,17128,75126,22999.33],[80,11.84,4.45,13889,47614,25032.12],
+  [85,14.64,5.02,11706,34421,25777.43],[90,18.83,5.68,9101,21651,26307.28],
+  [95,26.56,6.56,5663,9713,26479.53],[100,93.20,8.07,0,0,25763.94]
+];
+function interp(a){
+  if(a<=POLICY[0][0]) return POLICY[0].slice();
+  for(var i=1;i<POLICY.length;i++){
+    if(a<=POLICY[i][0]){
+      var lo=POLICY[i-1], hi=POLICY[i], t=(a-lo[0])/(hi[0]-lo[0]), out=[a];
+      for(var j=1;j<6;j++) out.push(lo[j]+(hi[j]-lo[j])*t);
+      return out;
+    }
+  }
+  return POLICY[POLICY.length-1].slice();
+}
+var slider=document.getElementById("approval");
+function fmtApproval(a){ return (a%1===0? a.toFixed(0): a.toFixed(1)) + "%"; }
+
+function takeawayText(a,d){
+  var bad=d[2], avoided=d[3], goods=d[4];
+  if(a>=99.5) return "Approving <strong>everyone</strong>: no good customer is turned away, but the bad rate hits the full <strong>8.07%</strong> — and profit is <strong>lower</strong> than at ~95% approval. The riskiest applicants cost more than they earn.";
+  if(a>=93) return "Near the <strong>profit peak</strong>: you approve almost everyone the break-even rule allows, keep the bad rate at <strong>"+pct2(bad)+"</strong>, and turn away only <strong>"+inr(goods)+"</strong> good customers.";
+  if(a>=85) return "A <strong>growth</strong> policy: approving <strong>"+fmtApproval(a)+"</strong> keeps the bad rate at <strong>"+pct2(bad)+"</strong> (vs 8.07% for approve-all) while rejecting <strong>"+inr(avoided)+"</strong> would-be defaulters — at the cost of <strong>"+inr(goods)+"</strong> good customers declined.";
+  if(a>=75) return "A <strong>balanced</strong> policy: approving <strong>"+fmtApproval(a)+"</strong> cuts the bad rate to <strong>"+pct2(bad)+"</strong> and keeps out <strong>"+inr(avoided)+"</strong> defaulters, but <strong>"+inr(goods)+"</strong> people who would have repaid are turned away.";
+  if(a>=60) return "A <strong>conservative</strong> policy: the bad rate falls to <strong>"+pct2(bad)+"</strong>, yet <strong>"+inr(goods)+"</strong> good customers are declined — safety bought with lost business, and profit is well below its peak.";
+  return "A <strong>very strict</strong> policy: only the safest half is approved, so the bad rate is just <strong>"+pct2(bad)+"</strong> — but <strong>"+inr(goods)+"</strong> good customers are turned away and profit is the lowest on the chart.";
+}
+
+function renderPolicy(){
+  var a=parseFloat(slider.value), d=interp(a);
+  slider.style.setProperty("--fill", ((a-50)/50*100)+"%");
+  slider.setAttribute("aria-valuetext", fmtApproval(a)+" approved, bad rate "+pct2(d[2]));
+  document.getElementById("approval-big").textContent=fmtApproval(a);
+  document.getElementById("k-profit").innerHTML=inr(d[5])+' <small>million</small>';
+  var peak=26479.53, diff=peak-d[5];
+  document.getElementById("k-profit-d").innerHTML = diff<1
+    ? "This is the profit peak (≈95% approval, 25% break-even PD)."
+    : inr(diff)+" million below the peak of "+inr(peak)+" at ~95% approval. "+(a<94?"Approving more of the safer applicants would earn more.":"The last approvals destroy value.");
+  document.getElementById("k-bad").textContent=pct2(d[2]);
+  var rel=(8.07-d[2])/8.07*100;
+  document.getElementById("k-bad-d").innerHTML = a>=99.5
+    ? "The approve-everyone baseline itself."
+    : '<span class="delta good">'+rel.toFixed(0)+'% lower</span> than the 8.07% approve-everyone baseline.';
+  document.getElementById("k-cutoff").textContent=pct2(d[1]);
+  document.getElementById("k-avoided").textContent=inr(d[3]);
+  document.getElementById("k-goods").textContent=inr(d[4]);
+  document.getElementById("takeaway").innerHTML=takeawayText(a,d);
+  document.getElementById("cmp-sel-lbl").textContent="At "+fmtApproval(a)+" approval";
+  document.getElementById("cmp-sel").style.width=(d[2]/8.07*100)+"%";
+  document.getElementById("cmp-sel-val").textContent=pct2(d[2]);
+  document.querySelectorAll(".preset").forEach(function(b){
+    b.setAttribute("aria-pressed", parseFloat(b.dataset.approval)===a ? "true":"false");
+  });
+  document.querySelectorAll("#exact-body tr").forEach(function(tr){
+    tr.classList.toggle("hl", Math.abs(parseFloat(tr.dataset.approval)-a)<=2.5);
+  });
+  drawChart(a,d);
+}
+
+/* chart */
+function drawChart(selA, selD){
+  var W=680,H=300,pl=52,pr=46,pt=18,pb=38, iw=W-pl-pr, ih=H-pt-pb;
+  var pMin=16000,pMax=28000,bMax=9;
+  function X(a){return pl+(a-50)/50*iw;}
+  function Yp(p){return pt+ih-(p-pMin)/(pMax-pMin)*ih;}
+  function Yb(b){return pt+ih-b/bMax*ih;}
+  function line(idx,fn){return POLICY.map(function(r,i){return (i?"L":"M")+X(r[0]).toFixed(1)+" "+fn(r[idx]).toFixed(1);}).join(" ");}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">';
+  [18000,21000,24000,27000].forEach(function(p){
+    s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Yp(p)+'" y2="'+Yp(p)+'" stroke="#e3ecf2" stroke-width="1"/>';
+    s+='<text x="'+(pl-8)+'" y="'+(Yp(p)+4)+'" text-anchor="end" font-size="12" fill="#6b8598" font-family="IBM Plex Mono">'+(p/1000)+'k</text>';
+  });
+  [0,3,6,9].forEach(function(b){
+    s+='<text x="'+(W-pr+8)+'" y="'+(Yb(b)+4)+'" font-size="12" fill="#c25a3d" font-family="IBM Plex Mono">'+b+'%</text>';
+  });
+  [50,60,70,80,90,100].forEach(function(a){
+    s+='<text x="'+X(a)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12.5" fill="#6b8598" font-weight="600">'+a+'%</text>';
+  });
+  s+='<text x="'+(pl+iw/2)+'" y="'+(H-0)+'" text-anchor="middle" font-size="11.5" fill="#93aabb"></text>';
+  /* peak marker */
+  s+='<circle cx="'+X(95)+'" cy="'+Yp(26479.53)+'" r="4" fill="#fff" stroke="#0b7a75" stroke-width="2"/>';
+  s+='<text x="'+(X(95)-6)+'" y="'+(Yp(26479.53)-12)+'" text-anchor="end" font-size="12" font-weight="700" fill="#075e5a">profit peak ≈95%</text>';
+  /* selected guide */
+  s+='<line x1="'+X(selA)+'" x2="'+X(selA)+'" y1="'+pt+'" y2="'+(pt+ih)+'" stroke="#f2b33d" stroke-width="2.5" stroke-dasharray="5 4"/>';
+  s+='<path d="'+line(5,Yp)+'" fill="none" stroke="#0b7a75" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  s+='<path d="'+line(2,Yb)+'" fill="none" stroke="#d9502e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  POLICY.forEach(function(r){
+    s+='<circle cx="'+X(r[0])+'" cy="'+Yp(r[5])+'" r="3.5" fill="#0b7a75"/>';
+    s+='<circle cx="'+X(r[0])+'" cy="'+Yb(r[2])+'" r="3.5" fill="#d9502e"/>';
+  });
+  s+='<circle cx="'+X(selA)+'" cy="'+Yp(selD[5])+'" r="8" fill="#0b7a75" stroke="#fff" stroke-width="3"/>';
+  s+='<circle cx="'+X(selA)+'" cy="'+Yb(selD[2])+'" r="8" fill="#d9502e" stroke="#fff" stroke-width="3"/>';
+  var lblX=Math.min(Math.max(X(selA),pl+44),W-pr-44);
+  s+='<text x="'+lblX+'" y="'+(pt+2)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#102a3c">you: '+fmtApproval(selA)+'</text>';
+  s+='</svg>';
+  document.getElementById("chart").innerHTML=s;
+}
+
+/* exact table */
+document.getElementById("exact-body").innerHTML = POLICY.map(function(r){
+  return '<tr data-approval="'+r[0]+'"><td>'+r[0]+'%</td><td>'+pct2(r[1])+'</td><td>'+pct2(r[2])+'</td><td>'+inr(r[3])+'</td><td>'+inr(r[4])+'</td><td>'+inr(r[5])+'</td></tr>';
+}).join("");
+
+slider.addEventListener("input",renderPolicy);
+document.querySelectorAll(".preset").forEach(function(b){
+  b.addEventListener("click",function(){ slider.value=b.dataset.approval; renderPolicy(); });
+});
+
+/* ================= Section 2: parameter weights ================= */
+var ASPECTS={
+  "Bureau strength":{color:"#0b7a75",desc:"What external credit bureaus already know about this applicant."},
+  "Loan structure":{color:"#4f5bd5",desc:"How this particular loan is shaped — its size, term and payment burden."},
+  "Repayment behaviour":{color:"#d9502e",desc:"How reliably the applicant has actually paid in the past."},
+  "Previous applications":{color:"#b26e0a",desc:"What happened when this applicant asked for credit before."},
+  "Stability & profile":{color:"#7a4fa3",desc:"Life and work stability signals around the applicant."}
+};
+/* dir: down = higher lowers risk, up = higher raises risk, ctx = category/contextual */
+var PARAMS=[
+ {name:"External score mean",field:"EXT_MEAN",aspect:"Bureau strength",w:0.3423,dir:"down",
+  why:"The average of the external bureau scores — the single strongest signal in the model, by a wide margin.",
+  interp:"A high bureau mean says other lenders’ data already trusts this person. It carries roughly 3× the weight of the next parameter.",
+  impl:"Check it first, but never alone: thin-file applicants may have no meaningful bureau score, and the model must still judge them fairly (it does — AUC 0.836)."},
+ {name:"Credit term",field:"CREDIT_TERM",aspect:"Loan structure",w:0.1146,dir:"up",
+  why:"How long the loan runs. A longer term generally raises risk.",
+  interp:"Stretching a loan over more months means more time for income shocks — and often signals the applicant needed a smaller monthly payment to qualify.",
+  impl:"A policy lever, not just a signal: shortening the offered term (or requiring a bigger down-payment) can move a borderline applicant into safer territory."},
+ {name:"Credit-to-goods ratio",field:"CREDIT_TO_GOODS",aspect:"Loan structure",w:0.1138,dir:"up",
+  why:"Loan amount relative to the price of the goods being financed. Borrowing more than the goods are worth raises risk.",
+  interp:"A ratio above 1 means financing fees, insurance or cash on top of the purchase — less skin in the game and less collateral cover.",
+  impl:"Cap the ratio in policy (e.g. lend at most the goods price) and you directly remove a top risk driver."},
+ {name:"Late instalments in last year",field:"INST_LATE_SHARE_1Y",aspect:"Repayment behaviour",w:0.0997,dir:"up",
+  why:"Share of instalments paid late in the past year. More late payments, more risk.",
+  interp:"Recent behaviour beats old behaviour: last year’s lateness shows current cash-flow stress, not ancient history.",
+  impl:"The most ‘explainable’ decline reason there is — and a fair one, because the applicant can improve it over time."},
+ {name:"Organisation type",field:"ORGANIZATION_TYPE",aspect:"Stability & profile",w:0.0954,dir:"ctx",
+  why:"The kind of employer the applicant works for. A category effect — no single direction.",
+  interp:"Employer type proxies income stability (e.g. government vs self-employed trade). The model learns a risk level per category rather than a more/less scale.",
+  impl:"Use with care: it must proxy stability, never become a back-door for discrimination. Audit outcomes by category."},
+ {name:"External score 3",field:"EXT_SOURCE_3",aspect:"Bureau strength",w:0.0812,dir:"down",
+  why:"One of the individual external bureau scores. Higher generally lowers risk.",
+  interp:"It overlaps heavily with the external score mean — part of its weight is the same bureau signal counted again.",
+  impl:"Don’t add its weight to the mean’s. Read the three bureau fields as one combined ‘bureau strength’ story."},
+ {name:"Previously granted vs asked",field:"PREV_GOT_VS_ASKED_AVG",aspect:"Previous applications",w:0.0783,dir:"down",
+  why:"On past applications, how much of the requested amount was actually granted. Getting close to what they asked lowers risk.",
+  interp:"Other lenders’ past decisions leak information: repeatedly being granted less than requested suggests earlier doubts about this applicant.",
+  impl:"A useful second opinion — but remember it can also import other lenders’ biases into your decision."},
+ {name:"Previous loan term",field:"PREV_AVG_TERM",aspect:"Previous applications",w:0.0763,dir:"up",
+  why:"Average term of the applicant’s previous loans. Longer past terms generally raise risk.",
+  interp:"A history of long, stretched loans suggests chronic affordability pressure rather than one-off borrowing.",
+  impl:"Combined with credit term, it separates ‘this loan is long’ from ‘this borrower always needs long loans’."},
+ {name:"Car age",field:"OWN_CAR_AGE",aspect:"Stability & profile",w:0.0758,dir:"ctx",
+  why:"Age of the applicant’s car, if they own one. Direction is contextual, not a simple more/less scale.",
+  interp:"Car ownership and age mix wealth, age and lifestyle signals; the model uses it non-linearly, so ‘older car = riskier’ is too crude.",
+  impl:"A reminder that SHAP weight ≠ simple rule. Check the shape of the effect before turning it into policy."},
+ {name:"External score 2",field:"EXT_SOURCE_2",aspect:"Bureau strength",w:0.0748,dir:"down",
+  why:"Another individual external bureau score. Higher generally lowers risk.",
+  interp:"Like score 3, it overlaps with the external score mean — the same underlying bureau strength, seen from another angle.",
+  impl:"If a bureau feed drops out, the remaining scores still carry most of the signal; the model degrades gracefully."},
+ {name:"Age",field:"DAYS_BIRTH",aspect:"Stability & profile",w:0.0719,dir:"ctx",
+  why:"Applicant’s age. The effect is non-linear and contextual.",
+  interp:"Risk is typically higher for the youngest applicants, falls through middle age, and can tick up again — a curve, not a straight line.",
+  impl:"Handle sensitively and audit by age band; never use age as a blunt cutoff."},
+ {name:"Annuity amount",field:"AMT_ANNUITY",aspect:"Loan structure",w:0.0702,dir:"up",
+  why:"The regular loan payment. A higher payment burden generally raises risk.",
+  interp:"What matters is the payment against income: the same annuity is trivial for one applicant and crushing for another.",
+  impl:"Affordability checks (payment-to-income caps) target this driver directly and are easy to explain to applicants."},
+ {name:"Education",field:"NAME_EDUCATION_TYPE",aspect:"Stability & profile",w:0.0697,dir:"ctx",
+  why:"Highest education level. A category effect with no single numeric direction.",
+  interp:"Education proxies earning stability. Each level gets its own learned risk level rather than a ranking imposed by hand.",
+  impl:"Monitor for fairness: education correlates with background, so audit approval rates across groups."},
+ {name:"Employment duration",field:"DAYS_EMPLOYED",aspect:"Stability & profile",w:0.0665,dir:"down",
+  why:"How long the applicant has been in their current job. Longer, stable employment generally lowers risk.",
+  interp:"Job tenure signals income continuity — the thing that actually makes the monthly payment.",
+  impl:"A humane, improvable signal: it rewards stability without punishing people for who they are."}
+];
+var TOTAL_W=PARAMS.reduce(function(s,p){return s+p.w;},0);
+var MAX_W=PARAMS[0].w;
+PARAMS.forEach(function(p,i){ p.rank=i+1; p.share=p.w/TOTAL_W*100; });
+var DIR={
+  down:{cls:"down",icon:"↓",label:"Higher → lower risk",long:"Higher values generally push risk down"},
+  up:{cls:"up",icon:"↑",label:"Higher → higher risk",long:"Higher values generally push risk up"},
+  ctx:{cls:"ctx",icon:"◆",label:"Category / contextual",long:"No single direction — effect depends on category or context"}
+};
+var state={filter:"All",mode:"weight",selected:"EXT_MEAN"};
+
+var chipsEl=document.getElementById("aspect-chips");
+function renderChips(){
+  var names=["All"].concat(Object.keys(ASPECTS));
+  chipsEl.innerHTML=names.map(function(n){
+    var dot=n==="All"?"#102a3c":ASPECTS[n].color;
+    return '<button class="chip" data-filter="'+n+'" aria-pressed="'+(state.filter===n)+'"><i style="background:'+dot+'"></i>'+n+'</button>';
+  }).join("");
+  chipsEl.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click",function(){ state.filter=c.dataset.filter; renderChips(); renderParams(); });
+  });
+}
+function paramCard(p){
+  var d=DIR[p.dir], col=ASPECTS[p.aspect].color, sel=state.selected===p.field;
+  return '<button class="param'+(sel?" selected":"")+'" data-field="'+p.field+'" aria-pressed="'+sel+'" aria-label="'+p.name+', weight '+p.w.toFixed(4)+', '+p.share.toFixed(1)+' percent of top drivers">'
+    +'<span class="param-top"><span><span class="param-name">#'+p.rank+' · '+p.name+'</span>'
+    +'<span class="param-field" style="display:block">'+p.field+'</span></span>'
+    +'<span class="param-weight"><span class="w">'+p.w.toFixed(4)+'</span><span class="s">mean |SHAP| · '+p.share.toFixed(1)+'% share</span></span></span>'
+    +'<span class="param-bar" style="display:block"><span class="fill" style="display:block;width:'+(p.w/MAX_W*100)+'%;background:'+col+'"></span></span>'
+    +'<span class="param-meta"><span class="tag aspect"><i style="background:'+col+'"></i>'+p.aspect+'</span>'
+    +'<span class="tag '+d.cls+'">'+d.icon+' '+d.label+'</span></span>'
+    +'<span class="param-why" style="display:block">'+p.why+'</span></button>';
+}
+function renderParams(){
+  var list=PARAMS.filter(function(p){return state.filter==="All"||p.aspect===state.filter;});
+  var html="";
+  if(state.mode==="weight"){
+    html=list.map(paramCard).join("");
+  }else{
+    Object.keys(ASPECTS).forEach(function(a){
+      var inGroup=list.filter(function(p){return p.aspect===a;});
+      if(!inGroup.length) return;
+      var gShare=inGroup.reduce(function(s,p){return s+p.share;},0);
+      html+='<div class="group-head"><h3><i style="background:'+ASPECTS[a].color+'"></i>'+a+'</h3>'
+        +'<span class="gshare">'+inGroup.length+' parameter'+(inGroup.length>1?"s":"")+' · '+gShare.toFixed(1)+'% of top-driver weight</span>'
+        +'<span class="gdesc">'+ASPECTS[a].desc+'</span></div>'+inGroup.map(paramCard).join("");
+    });
+  }
+  document.getElementById("param-list").innerHTML=html||'<p style="color:var(--muted)">No parameters in this aspect.</p>';
+  document.querySelectorAll(".param").forEach(function(card){
+    card.addEventListener("click",function(){
+      state.selected=card.dataset.field; renderParams(); renderDetail();
+      if(window.innerWidth<=960) document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+}
+function renderDetail(){
+  var p=PARAMS.filter(function(x){return x.field===state.selected;})[0];
+  var d=DIR[p.dir], col=ASPECTS[p.aspect].color;
+  document.getElementById("detail").innerHTML=
+    '<span class="d-aspect"><i style="background:'+col+'"></i>'+p.aspect+'</span>'
+    +'<h3>'+p.name+'</h3><div class="d-field">'+p.field+' · rank #'+p.rank+' of '+PARAMS.length+' top drivers</div>'
+    +'<span class="d-dir '+d.cls+'">'+d.icon+' '+d.long+'</span>'
+    +'<div class="d-nums">'
+    +'<div class="d-num"><div class="v">'+p.w.toFixed(4)+'</div><div class="k">mean |SHAP| weight</div></div>'
+    +'<div class="d-num"><div class="v">'+p.share.toFixed(1)+'%</div><div class="k">share of top drivers</div></div>'
+    +'<div class="d-num"><div class="v">'+(p.w/MAX_W).toFixed(2)+'×</div><div class="k">vs strongest driver</div></div></div>'
+    +'<div class="d-bar"><div class="fill" style="width:'+(p.w/MAX_W*100)+'%;background:'+col+'"></div></div>'
+    +'<div class="d-scale"><span>0</span><span>strongest driver = '+MAX_W.toFixed(4)+'</span></div>'
+    +'<h4>What it means</h4><p>'+p.why+'</p>'
+    +'<h4>How to interpret the weight</h4><p>'+p.interp+'</p>'
+    +'<h4>Practical lending implication</h4><p>'+p.impl+'</p>';
+}
+document.getElementById("sort-weight").addEventListener("click",function(){
+  state.mode="weight"; this.setAttribute("aria-pressed","true");
+  document.getElementById("sort-group").setAttribute("aria-pressed","false"); renderParams();
+});
+document.getElementById("sort-group").addEventListener("click",function(){
+  state.mode="group"; this.setAttribute("aria-pressed","true");
+  document.getElementById("sort-weight").setAttribute("aria-pressed","false"); renderParams();
+});
+
+/* ================= applicant explorer ================= */
+/* risk(v) returns -1 (pushes risk down) .. +1 (pushes risk up) */
+var CONTROLS=[
+ {id:"ext",name:"External bureau score",sub:"EXT_MEAN · weight 0.3423 — the heavyweight",min:0,max:1,step:0.01,w:0.3423,
+  fmt:function(v){return v.toFixed(2);}, lo:"0 · weak bureau",hi:"1 · strong bureau",
+  risk:function(v){return (0.55-v)/0.45;}},
+ {id:"term",name:"Credit term",sub:"CREDIT_TERM · weight 0.1146",min:6,max:60,step:1,w:0.1146,
+  fmt:function(v){return v+" months";}, lo:"6 months",hi:"60 months",
+  risk:function(v){return (v-24)/24;}},
+ {id:"ctg",name:"Credit-to-goods ratio",sub:"CREDIT_TO_GOODS · weight 0.1138",min:0.5,max:1.5,step:0.01,w:0.1138,
+  fmt:function(v){return v.toFixed(2)+"× goods price";}, lo:"0.50×",hi:"1.50×",
+  risk:function(v){return (v-0.95)/0.45;}},
+ {id:"late",name:"Late instalments, last year",sub:"INST_LATE_SHARE_1Y · weight 0.0997",min:0,max:50,step:1,w:0.0997,
+  fmt:function(v){return v+"% late";}, lo:"0% · always on time",hi:"50% late",
+  risk:function(v){return (v-8)/22;}},
+ {id:"granted",name:"Previously granted vs asked",sub:"PREV_GOT_VS_ASKED_AVG · weight 0.0783",min:0.3,max:1,step:0.01,w:0.0783,
+  fmt:function(v){return Math.round(v*100)+"% of asked";}, lo:"30% of asked",hi:"100% of asked",
+  risk:function(v){return (0.85-v)/0.35;}},
+ {id:"annuity",name:"Payment burden",sub:"AMT_ANNUITY (as % of income) · weight 0.0702",min:5,max:60,step:1,w:0.0702,
+  fmt:function(v){return v+"% of income";}, lo:"5% of income",hi:"60% of income",
+  risk:function(v){return (v-25)/25;}},
+ {id:"employed",name:"Employment duration",sub:"DAYS_EMPLOYED · weight 0.0665",min:0,max:20,step:0.5,w:0.0665,
+  fmt:function(v){return v+" years";}, lo:"new job",hi:"20 years",
+  risk:function(v){return (3-v)/5;}}
+];
+var PRESETS={
+  strong:{note:"<strong>Strong applicant:</strong> excellent bureau score, short loan, never late, stable job. Almost every driver pushes risk down — this is who a strict policy happily approves.",
+    vals:{ext:0.82,term:12,ctg:0.8,late:0,granted:1,annuity:15,employed:8}},
+  borderline:{note:"<strong>Borderline:</strong> middling bureau score and a few late payments, partly offset by a reasonable loan structure. Small changes — a shorter term, a smaller loan — can tip this applicant either way.",
+    vals:{ext:0.52,term:30,ctg:1.02,late:12,granted:0.85,annuity:32,employed:3}},
+  thinfile:{note:"<strong>Thin-file:</strong> little bureau history, so the external score sits near neutral and tells us little. The decision leans on behaviour instead — clean repayment and steady work carry this applicant (model AUC 0.836 on thin-file cases).",
+    vals:{ext:0.5,term:18,ctg:0.9,late:0,granted:0.9,annuity:22,employed:5}},
+  risky:{note:"<strong>Higher risk:</strong> weak bureau score, long stretched loan, borrowing above the goods price, frequent late payments and a heavy payment burden. Drivers stack up in the same direction — exactly who the cutoff exists to decline.",
+    vals:{ext:0.28,term:48,ctg:1.25,late:35,granted:0.55,annuity:48,employed:0.5}}
+};
+var explorerVals={};
+function buildExplorer(){
+  document.getElementById("explorer-controls").innerHTML=CONTROLS.map(function(c){
+    return '<div class="ctl"><div class="ctl-head"><label for="ctl-'+c.id+'">'+c.name+'<small>'+c.sub+'</small></label>'
+      +'<span class="ctl-val" id="val-'+c.id+'"></span></div>'
+      +'<input type="range" id="ctl-'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'">'
+      +'<div class="ends"><span>'+c.lo+'</span><span>'+c.hi+'</span></div></div>';
+  }).join("");
+  CONTROLS.forEach(function(c){
+    document.getElementById("ctl-"+c.id).addEventListener("input",function(){
+      explorerVals[c.id]=parseFloat(this.value);
+      document.querySelectorAll("#applicant-presets .ppreset").forEach(function(b){b.setAttribute("aria-pressed","false");});
+      document.getElementById("preset-note").innerHTML="<strong>Custom applicant:</strong> you’re moving the drivers yourself. Watch which bars grow — the bureau score’s bar dwarfs the others because its model weight is ~3× the next driver.";
+      renderExplorer();
+    });
+  });
+}
+function applyPreset(key){
+  explorerVals=Object.assign({},PRESETS[key].vals);
+  CONTROLS.forEach(function(c){ document.getElementById("ctl-"+c.id).value=explorerVals[c.id]; });
+  document.querySelectorAll("#applicant-presets .ppreset").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.preset===key?"true":"false");
+  });
+  document.getElementById("preset-note").innerHTML=PRESETS[key].note;
+  renderExplorer();
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function renderExplorer(){
+  var totalW=CONTROLS.reduce(function(s,c){return s+c.w;},0), weighted=0, rows=[];
+  CONTROLS.forEach(function(c){
+    var v=explorerVals[c.id], el=document.getElementById("ctl-"+c.id);
+    el.style.setProperty("--fill",((v-c.min)/(c.max-c.min)*100)+"%");
+    el.setAttribute("aria-valuetext",c.name+": "+c.fmt(v));
+    document.getElementById("val-"+c.id).textContent=c.fmt(v);
+    var r=clamp(c.risk(v),-1,1), contrib=r*c.w;
+    weighted+=contrib;
+    rows.push({c:c,r:r,contrib:contrib});
+  });
+  var pressure=weighted/totalW; /* -1..1 */
+  var level,color,text;
+  if(pressure<-0.35){level="Low pressure";color="#1e7d46";text="Drivers overwhelmingly push risk down. Under any policy on the slider above, this applicant is approved early.";}
+  else if(pressure<-0.1){level="Moderately low";color="#4d8a2f";text="More pushes risk down than up. Likely approved except under the strictest cutoffs.";}
+  else if(pressure<0.18){level="Balanced / borderline";color="#b26e0a";text="Upward and downward drivers roughly cancel. This is where the approval cutoff — and loan-structure tweaks — decide the outcome.";}
+  else if(pressure<0.38){level="Elevated pressure";color="#c25a1e";text="Risk drivers dominate. A growth policy might still approve; a balanced one probably declines or restructures the loan.";}
+  else{level="High pressure";color="#d9502e";text="Drivers stack strongly toward default. This is the profile the cutoff exists to keep out — approving here is how the bad rate reaches 8.07%.";}
+  var lvl=document.getElementById("pressure-level");
+  lvl.textContent=level; lvl.style.color=color;
+  document.getElementById("pressure-needle").style.left=((pressure+1)/2*100)+"%";
+  document.getElementById("pressure-text").textContent=text;
+  rows.sort(function(a,b){return Math.abs(b.contrib)-Math.abs(a.contrib);});
+  var maxC=Math.max.apply(null,rows.map(function(r){return Math.abs(r.contrib);}).concat([0.001]));
+  document.getElementById("driver-list").innerHTML=rows.map(function(r){
+    var pct=Math.abs(r.contrib)/maxC*50, up=r.contrib>0.004, down=r.contrib<-0.004;
+    var style=up?("left:50%;width:"+pct+"%"):down?("right:50%;width:"+pct+"%"):("left:49%;width:2%");
+    var cls=up?"up":down?"down":"flat";
+    var word=up?"▲ pushes up":down?"▼ pushes down":"● neutral";
+    return '<div class="driver"><span class="dn">'+r.c.name+'<small>weight '+r.c.w.toFixed(4)+'</small></span>'
+      +'<span class="dtrack"><span class="dfill '+cls+'" style="'+style+'"></span></span>'
+      +'<span class="dv '+cls+'">'+word+'</span></div>';
+  }).join("");
+}
+document.querySelectorAll("#applicant-presets .ppreset").forEach(function(b){
+  b.addEventListener("click",function(){ applyPreset(b.dataset.preset); });
+});
+
+/* ================= Section 3: journey ================= */
+var JOURNEY=[
+ ["Logistic baseline",0.7505],["+ Bureau features",0.7540],["LightGBM",0.7644],
+ ["+ Repayment history",0.7708],["+ Previous applications",0.7777],["+ Domain features",0.7792],
+ ["+ Tuning · final",0.7838]
+];
+document.getElementById("journey").innerHTML=JOURNEY.map(function(s,i){
+  var gain=i? "+"+(s[1]-JOURNEY[i-1][1]).toFixed(4):"starting point";
+  return '<div class="step'+(i===JOURNEY.length-1?" final":"")+'"><div class="s-dot"></div>'
+    +'<div class="s-auc">'+s[1].toFixed(4)+'</div><div class="s-name">'+s[0]+'</div>'
+    +'<div class="s-gain">'+gain+'</div></div>';
+}).join("");
+
+/* init */
+renderPolicy();
+renderChips();
+renderParams();
+renderDetail();
+buildExplorer();
+applyPreset("borderline");
+</script>
+</body>
+</html>
